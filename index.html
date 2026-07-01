@@ -190,8 +190,14 @@
     .dish-row {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       gap: 14px;
+    }
+    .dish-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
     }
     .dish-name {
       font-family: 'Oswald', sans-serif;
@@ -242,6 +248,212 @@
 
     /* ── SECTION DIVIDER WAVE ── */
     .divider-wave { padding-top: 10px; }
+
+    /* ── BOTÓN AÑADIR ── */
+    .add-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid var(--orange);
+      background: var(--bg);
+      color: var(--orange);
+      font-family: 'Oswald', sans-serif;
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.1s;
+    }
+    .add-btn:active { transform: scale(0.88); }
+    .add-btn.in {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+      font-size: 13px;
+    }
+
+    /* ── FAB MI PEDIDO ── */
+    .cart-fab {
+      position: fixed;
+      bottom: 18px;
+      right: 16px;
+      z-index: 150;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: none;
+      box-shadow: 0 4px 18px rgba(36,86,166,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transform: scale(0);
+      transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .cart-fab.show { transform: scale(1); }
+    .cart-fab .badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: var(--orange);
+      color: #fff;
+      font-family: 'Oswald', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      min-width: 21px;
+      height: 21px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+      border: 2px solid #fff;
+    }
+    @media (min-width: 512px) {
+      .cart-fab { right: calc(50% - 240px + 16px); }
+    }
+
+    /* ── HOJA MI PEDIDO ── */
+    .cart-sheet .modal-band { height: 90px; }
+
+    .cart-hint {
+      font-size: 12.5px;
+      font-style: italic;
+      color: var(--text-desc);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .cart-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px dashed rgba(217,140,43,0.35);
+    }
+    .cart-row-name {
+      flex: 1;
+      font-family: 'Oswald', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--blue);
+      line-height: 1.4;
+      min-width: 0;
+    }
+    .cart-row-price {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--orange);
+      min-width: 62px;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .cart-row-price.market { font-size: 10px; letter-spacing: 0.5px; }
+
+    .stepper { display: flex; align-items: center; gap: 8px; }
+    .step-btn {
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      border: 1.5px solid var(--orange-soft);
+      background: var(--bg);
+      color: var(--blue);
+      font-family: 'Oswald', sans-serif;
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.1s;
+    }
+    .step-btn:active { transform: scale(0.88); }
+    .step-qty {
+      font-family: 'Oswald', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--blue);
+      min-width: 18px;
+      text-align: center;
+    }
+
+    .cart-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 18px 0 4px;
+    }
+    .cart-total-label {
+      font-family: 'Oswald', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      color: var(--blue);
+    }
+    .cart-total {
+      font-family: 'Oswald', sans-serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--orange);
+    }
+    .cart-total sup { font-size: 12px; }
+    .cart-market-note {
+      font-size: 11px;
+      font-style: italic;
+      color: var(--orange);
+      margin-top: 6px;
+    }
+    .cart-empty {
+      font-size: 13.5px;
+      font-style: italic;
+      color: var(--text-desc);
+      padding: 18px 0 8px;
+      text-align: center;
+    }
+    .cart-clear {
+      display: block;
+      margin: 22px auto 0;
+      background: none;
+      border: 1.5px solid var(--orange-soft);
+      border-radius: 22px;
+      padding: 9px 22px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--orange);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ── STEPPER EN MODAL DE PLATO ── */
+    .modal-cart-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 24px;
+      background: var(--cream);
+      border-radius: 14px;
+      padding: 13px 15px;
+    }
+    .modal-cart-label {
+      font-family: 'Oswald', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
 
     /* ── FOOTER ── */
     .footer { text-align: center; padding: 34px 20px 0; }
@@ -531,6 +743,47 @@
     </div>
   </div>
 
+  <!-- FAB MI PEDIDO -->
+  <button class="cart-fab" id="cartFab" aria-label="Mi pedido">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 3 L16 3 C17 3 18 4 18 5 L18 20 C18 20.6 17.4 21 16.8 20.7 L15 19.8 L13 20.8 L12 20.3 L11 20.8 L9 19.8 L7.2 20.7 C6.6 21 6 20.6 6 20 L6 5 C6 4 7 3 8 3Z"/>
+      <line x1="9" y1="8" x2="15" y2="8"/>
+      <line x1="9" y1="11.5" x2="15" y2="11.5"/>
+      <line x1="9" y1="15" x2="13" y2="15"/>
+    </svg>
+    <span class="badge" id="cartBadge">0</span>
+  </button>
+
+  <!-- HOJA MI PEDIDO -->
+  <div class="modal-overlay" id="cartOverlay">
+    <div class="modal cart-sheet" id="cartSheet">
+      <div class="modal-band">
+        <svg preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="100%" height="100%" fill="url(#scales)"/>
+        </svg>
+        <div class="modal-topbar">
+          <button class="modal-btn" id="cartBack" aria-label="Cerrar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2456A6" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          </button>
+          <button class="modal-btn" id="cartCloseX" aria-label="Cerrar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2456A6" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="modal-cat" id="cartCat">MI PEDIDO</div>
+      </div>
+      <div class="modal-body">
+        <p class="cart-hint" id="cartHint"></p>
+        <div id="cartItems"></div>
+        <div class="cart-total-row" id="cartTotalRow">
+          <span class="cart-total-label" id="cartTotalLabel">TOTAL</span>
+          <span class="cart-total" id="cartTotal"></span>
+        </div>
+        <p class="cart-market-note" id="cartMarketNote" style="display:none"></p>
+        <button class="cart-clear" id="cartClear"></button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL -->
   <div class="modal-overlay" id="modalOverlay">
     <div class="modal" id="modal">
@@ -558,6 +811,14 @@
         <p class="modal-note" id="modalNote"></p>
         <div class="allergens-heading" id="modalAllergensLabel">ALÉRGENOS</div>
         <div class="allergens-row" id="modalAllergens"></div>
+        <div class="modal-cart-bar">
+          <span class="modal-cart-label" id="modalCartLabel">AÑADIR A MI PEDIDO</span>
+          <div class="stepper">
+            <button class="step-btn" id="modalMinus" aria-label="Quitar">−</button>
+            <span class="step-qty" id="modalQty">0</span>
+            <button class="step-btn" id="modalPlus" aria-label="Añadir">+</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -838,7 +1099,10 @@
         html += `<div class="dish" data-si="${si}" data-ii="${ii}">
           <div class="dish-row">
             <span class="dish-name"><span class="nm">${item.name[lang]}</span>${udTag}${algListHTML(item.alg)}</span>
-            <span class="dish-price${item.price==='market'?' market':''}">${priceHTML(item.price, lang)}</span>
+            <span class="dish-right">
+              <span class="dish-price${item.price==='market'?' market':''}">${priceHTML(item.price, lang)}</span>
+              <button class="add-btn" aria-label="Añadir al pedido">+</button>
+            </span>
           </div>
           ${item.desc ? `<div class="dish-desc">${item.desc[lang]}</div>` : ''}
         </div>`;
@@ -907,6 +1171,8 @@
       }
 
       modalAllergensLabel.textContent = l === 'en' ? 'ALLERGENS' : 'ALÉRGENOS';
+      document.getElementById('modalCartLabel').textContent = l === 'en' ? 'ADD TO MY ORDER' : 'AÑADIR A MI PEDIDO';
+      document.getElementById('modalQty').textContent = cart[keyOf(si, ii)] || 0;
       modalAllergens.innerHTML = '';
       if (item.alg && item.alg.length) {
         item.alg.forEach(n => {
@@ -940,6 +1206,163 @@
     document.querySelectorAll('.dish').forEach(el => {
       el.addEventListener('click', () => openModal(+el.dataset.si, +el.dataset.ii));
     });
+
+    /* ─── MI PEDIDO ─── */
+    const CART_TEXTS = {
+      cat:    { es:'MI PEDIDO',        en:'MY ORDER' },
+      hint:   { es:'Tu lista para pedir al camarero. ¡Así no se te olvida nada!', en:'Your list to show the waiter — so you don\'t forget anything!' },
+      total:  { es:'TOTAL',            en:'TOTAL' },
+      clear:  { es:'Vaciar pedido',    en:'Clear order' },
+      empty:  { es:'Todavía no has añadido ningún plato. Toca el botón + junto a cada plato para crear tu pedido.', en:'You haven\'t added any dishes yet. Tap the + button next to a dish to build your order.' },
+      market: { es:'* Los platos "según mercado" no se incluyen en el total', en:'* "Market price" dishes are not included in the total' },
+      sm:     { es:'S/MERCADO',        en:'MARKET' },
+    };
+
+    let cart = {};
+    try { cart = JSON.parse(localStorage.getItem('fernandetCart') || '{}') || {}; } catch (e) { cart = {}; }
+
+    const cartFab     = document.getElementById('cartFab');
+    const cartBadge   = document.getElementById('cartBadge');
+    const cartOverlay = document.getElementById('cartOverlay');
+    const cartSheet   = document.getElementById('cartSheet');
+    const cartItems   = document.getElementById('cartItems');
+
+    function keyOf(si, ii) { return si + '-' + ii; }
+    function saveCart() { try { localStorage.setItem('fernandetCart', JSON.stringify(cart)); } catch (e) {} }
+    function cartCount() { return Object.values(cart).reduce((a, b) => a + b, 0); }
+
+    function updateDishBtn(si, ii) {
+      const btn = document.querySelector(`.dish[data-si="${si}"][data-ii="${ii}"] .add-btn`);
+      if (!btn) return;
+      const q = cart[keyOf(si, ii)] || 0;
+      btn.classList.toggle('in', q > 0);
+      btn.textContent = q > 0 ? q : '+';
+    }
+
+    function updateCartUI() {
+      const n = cartCount();
+      cartBadge.textContent = n;
+      cartFab.classList.toggle('show', n > 0);
+    }
+
+    function changeQty(si, ii, delta) {
+      const k = keyOf(si, ii);
+      const q = Math.max(0, (cart[k] || 0) + delta);
+      if (q === 0) delete cart[k]; else cart[k] = q;
+      saveCart();
+      updateCartUI();
+      updateDishBtn(si, ii);
+      if (overlay.classList.contains('open') && currentSi === si && currentIi === ii) {
+        document.getElementById('modalQty').textContent = q;
+      }
+      if (cartOverlay.classList.contains('open')) renderCartSheet(lang);
+    }
+
+    function renderCartSheet(l) {
+      document.getElementById('cartCat').textContent = CART_TEXTS.cat[l];
+      document.getElementById('cartHint').textContent = CART_TEXTS.hint[l];
+      document.getElementById('cartTotalLabel').textContent = CART_TEXTS.total[l];
+      document.getElementById('cartClear').textContent = CART_TEXTS.clear[l];
+      document.getElementById('cartMarketNote').textContent = CART_TEXTS.market[l];
+
+      const keys = Object.keys(cart).sort((a, b) => {
+        const [as, ai] = a.split('-').map(Number), [bs, bi] = b.split('-').map(Number);
+        return as - bs || ai - bi;
+      });
+
+      cartItems.innerHTML = '';
+      let total = 0, hasMarket = false;
+
+      keys.forEach(k => {
+        const [si, ii] = k.split('-').map(Number);
+        const item = MENU[si].items[ii];
+        const q = cart[k];
+        let priceCell;
+        if (item.price === 'market') {
+          hasMarket = true;
+          priceCell = `<span class="cart-row-price market">${CART_TEXTS.sm[l]} *</span>`;
+        } else {
+          const line = (parseFloat(item.price) * q).toFixed(2).split('.');
+          total += parseFloat(item.price) * q;
+          priceCell = `<span class="cart-row-price">${line[0]}.<sup>${line[1]} €</sup></span>`;
+        }
+        const row = document.createElement('div');
+        row.className = 'cart-row';
+        row.innerHTML = `
+          <span class="cart-row-name">${item.name[l]}${item.ud ? (l==='es' ? ' (UD.)' : ' (EACH)') : ''}</span>
+          <div class="stepper">
+            <button class="step-btn" aria-label="Quitar">−</button>
+            <span class="step-qty">${q}</span>
+            <button class="step-btn" aria-label="Añadir">+</button>
+          </div>
+          ${priceCell}`;
+        const [minus, plus] = row.querySelectorAll('.step-btn');
+        minus.addEventListener('click', () => changeQty(si, ii, -1));
+        plus.addEventListener('click', () => changeQty(si, ii, +1));
+        cartItems.appendChild(row);
+      });
+
+      const hasItems = keys.length > 0;
+      document.getElementById('cartTotalRow').style.display = hasItems ? '' : 'none';
+      document.getElementById('cartClear').style.display = hasItems ? '' : 'none';
+      document.getElementById('cartMarketNote').style.display = hasMarket ? '' : 'none';
+      if (!hasItems) {
+        cartItems.innerHTML = `<p class="cart-empty">${CART_TEXTS.empty[l]}</p>`;
+      }
+      const t = total.toFixed(2).split('.');
+      document.getElementById('cartTotal').innerHTML = `${t[0]}.<sup>${t[1]} €</sup>`;
+    }
+
+    function openCart() {
+      renderCartSheet(lang);
+      cartOverlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      cartSheet.scrollTop = 0;
+    }
+    function closeCart() {
+      cartOverlay.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    cartFab.addEventListener('click', openCart);
+    document.getElementById('cartBack').addEventListener('click', closeCart);
+    document.getElementById('cartCloseX').addEventListener('click', closeCart);
+    cartOverlay.addEventListener('click', e => { if (e.target === cartOverlay) closeCart(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCart(); });
+
+    document.getElementById('cartClear').addEventListener('click', () => {
+      Object.keys(cart).forEach(k => {
+        const [si, ii] = k.split('-').map(Number);
+        delete cart[k];
+        updateDishBtn(si, ii);
+      });
+      saveCart();
+      updateCartUI();
+      renderCartSheet(lang);
+    });
+
+    document.getElementById('modalMinus').addEventListener('click', () => {
+      if (currentSi !== null) changeQty(currentSi, currentIi, -1);
+    });
+    document.getElementById('modalPlus').addEventListener('click', () => {
+      if (currentSi !== null) changeQty(currentSi, currentIi, +1);
+    });
+
+    document.querySelectorAll('.add-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const dish = btn.closest('.dish');
+        changeQty(+dish.dataset.si, +dish.dataset.ii, +1);
+      });
+    });
+
+    // estado inicial (pedido guardado de una visita anterior)
+    Object.keys(cart).forEach(k => {
+      const [si, ii] = k.split('-').map(Number);
+      if (!MENU[si] || !MENU[si].items[ii]) { delete cart[k]; return; }
+      updateDishBtn(si, ii);
+    });
+    updateCartUI();
 
     /* ─── NAVEGACIÓN POR TABS ─── */
     const tabEls = document.querySelectorAll('.tab');
@@ -1017,6 +1440,7 @@
       if (overlay.classList.contains('open') && currentSi !== null) {
         renderModal(currentSi, currentIi, l);
       }
+      if (cartOverlay.classList.contains('open')) renderCartSheet(l);
     }
 
     document.getElementById('langToggle').addEventListener('click', () => {
