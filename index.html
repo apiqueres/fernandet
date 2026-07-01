@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Fernandet · Arrocería Restaurante</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Montserrat:ital,wght@0,400;0,500;0,600;1,400&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #FFFFFF;
+      --cream: #FBF5EB;
+      --blue: #2456A6;          /* texto platos */
+      --blue-scale: #2E8FD0;    /* patrón escamas */
+      --orange: #D98C2B;        /* títulos y precios */
+      --orange-soft: #E8C79A;
+      --text-desc: #4A6AB0;
+      --card-shadow: 0 2px 12px rgba(36,86,166,0.08);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: var(--bg);
+      color: var(--blue);
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── STICKY TOP ── */
+    .sticky-top {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg);
+      transition: box-shadow 0.25s;
+    }
+    .sticky-top.scrolled { box-shadow: 0 3px 18px rgba(36,86,166,0.12); }
+
+    /* ── HEADER ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px 6px;
+    }
+    .header-spacer { width: 56px; }
+
+    .brand {
+      font-family: 'Kaushan Script', cursive;
+      font-size: 24px;
+      color: var(--orange);
+      text-align: center;
+      flex: 1;
+      line-height: 1;
+    }
+
+    .lang-toggle {
+      width: 56px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+    }
+    .lang-toggle .l {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      color: var(--blue);
+      opacity: 0.32;
+      transition: opacity 0.2s;
+    }
+    .lang-toggle .l.on { opacity: 1; }
+    .lang-toggle .sep { font-size: 11px; color: var(--blue); opacity: 0.22; }
+
+    /* ── TABS ── */
+    .tabs-wrap {
+      padding: 8px 20px 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .tabs-wrap::-webkit-scrollbar { display: none; }
+
+    .tabs { display: flex; gap: 8px; width: max-content; }
+
+    .tab {
+      padding: 9px 18px;
+      border-radius: 22px;
+      border: 1.5px solid var(--orange-soft);
+      background: var(--bg);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--blue);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Montserrat', sans-serif;
+    }
+    .tab.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    /* ── HERO ── */
+    .hero { text-align: center; padding: 22px 20px 0; }
+    .hero-logo { width: 110px; height: auto; margin-bottom: 6px; }
+    .hero-name {
+      font-family: 'Kaushan Script', cursive;
+      font-size: 52px;
+      color: var(--orange);
+      line-height: 1.1;
+    }
+    .hero-tagline {
+      font-size: 13px;
+      letter-spacing: 5px;
+      color: var(--orange);
+      margin-top: 4px;
+      text-transform: uppercase;
+    }
+    .hero-award {
+      font-size: 11px;
+      color: var(--blue);
+      margin-top: 14px;
+      font-style: italic;
+      opacity: 0.85;
+    }
+    .hero-wave { margin-top: 18px; }
+
+    .wave-svg { display: block; width: 100%; }
+
+    /* ── SECTIONS ── */
+    .section { padding: 26px 20px 14px; }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+    .section-title {
+      font-family: 'Kaushan Script', cursive;
+      font-size: 34px;
+      font-weight: 400;
+      color: var(--orange);
+      line-height: 1.2;
+    }
+    .section-badge {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: var(--blue);
+      font-style: italic;
+    }
+    .section-note {
+      font-size: 12px;
+      font-style: italic;
+      color: var(--orange);
+      margin: 2px 0 10px;
+    }
+    .section-note-bottom {
+      font-size: 12px;
+      font-style: italic;
+      color: var(--blue);
+      margin-top: 12px;
+    }
+    .section-note-bottom .hl { color: var(--orange); }
+
+    /* ── DISH ROWS ── */
+    .dish {
+      padding: 13px 2px;
+      border-bottom: 1px dashed rgba(217,140,43,0.35);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.15s, transform 0.15s;
+      border-radius: 6px;
+    }
+    .dish:last-of-type { border-bottom: none; }
+    .dish:active { background: var(--cream); transform: scale(0.99); }
+
+    .dish-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 14px;
+    }
+    .dish-name {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 500;
+      font-size: 14px;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--blue);
+      line-height: 1.5;
+    }
+    .dish-name .alg {
+      font-size: 9px;
+      letter-spacing: 1px;
+      color: var(--orange);
+      vertical-align: super;
+      margin-left: 3px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+    }
+    .dish-name .ud {
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: var(--blue);
+      opacity: 0.7;
+    }
+    .dish-price {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--orange);
+      white-space: nowrap;
+    }
+    .dish-price sup {
+      font-size: 10px;
+      letter-spacing: 0.5px;
+    }
+    .dish-price.market {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+    }
+    .dish-desc {
+      font-size: 12.5px;
+      color: var(--text-desc);
+      line-height: 1.5;
+      margin-top: 4px;
+      padding-right: 40px;
+    }
+
+    /* ── SECTION DIVIDER WAVE ── */
+    .divider-wave { padding-top: 10px; }
+
+    /* ── FOOTER ── */
+    .footer { text-align: center; padding: 34px 20px 0; }
+    .footer-logo { width: 96px; height: auto; margin-bottom: 12px; }
+    .footer-name {
+      font-family: 'Kaushan Script', cursive;
+      font-size: 38px;
+      color: var(--orange);
+    }
+    .footer-address {
+      font-size: 13px;
+      color: var(--blue);
+      line-height: 1.6;
+      margin-top: 8px;
+    }
+    .footer-reservas {
+      font-family: 'Oswald', sans-serif;
+      font-size: 13px;
+      letter-spacing: 4px;
+      color: var(--blue);
+      margin-top: 22px;
+      text-transform: uppercase;
+    }
+    .footer-phone {
+      display: inline-block;
+      font-size: 26px;
+      font-weight: 500;
+      color: var(--blue);
+      text-decoration: none;
+      letter-spacing: 2px;
+      margin-top: 4px;
+    }
+    .footer-wave { margin-top: 26px; }
+
+    /* ── MODAL OVERLAY ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(12,30,60,0.55);
+      z-index: 200;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: var(--bg);
+      border-radius: 22px 22px 0 0;
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      transform: translateY(100%);
+      transition: transform 0.38s cubic-bezier(0.32,0.72,0,1);
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .modal::-webkit-scrollbar { display: none; }
+    .modal-overlay.open .modal { transform: translateY(0); }
+
+    /* ── MODAL BAND (patrón escamas) ── */
+    .modal-band {
+      position: relative;
+      height: 130px;
+      border-radius: 22px 22px 0 0;
+      overflow: hidden;
+    }
+    .modal-band svg { display: block; width: 100%; height: 100%; }
+
+    .modal-topbar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+    }
+    .modal-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.94);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.18);
+      -webkit-tap-highlight-color: transparent;
+      flex-shrink: 0;
+    }
+    .modal-btn svg { display: block; }
+
+    .modal-cat {
+      position: absolute;
+      bottom: 14px;
+      left: 20px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #fff;
+      background: rgba(36,86,166,0.75);
+      padding: 5px 13px;
+      border-radius: 5px;
+    }
+
+    /* ── MODAL BODY ── */
+    .modal-body { padding: 22px 20px 48px; }
+
+    .modal-product-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 6px;
+    }
+    .modal-product-name {
+      font-family: 'Oswald', sans-serif;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      line-height: 1.35;
+      color: var(--blue);
+      flex: 1;
+    }
+    .modal-product-price {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 600;
+      font-size: 22px;
+      color: var(--orange);
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+    .modal-product-price sup { font-size: 12px; }
+    .modal-product-price.market { font-size: 13px; letter-spacing: 1.5px; margin-top: 10px; }
+
+    .modal-badge-cenas {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      font-style: italic;
+      letter-spacing: 2px;
+      color: var(--orange);
+      margin-bottom: 10px;
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: var(--text-desc);
+      line-height: 1.75;
+      margin: 10px 0 22px;
+    }
+
+    .modal-note {
+      font-size: 12px;
+      color: var(--orange);
+      font-style: italic;
+      margin-bottom: 22px;
+    }
+
+    .allergens-heading {
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin: 18px 0 12px;
+    }
+
+    .allergens-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .allergen-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: var(--cream);
+      border-radius: 12px;
+      padding: 11px 12px 9px;
+      min-width: 72px;
+      position: relative;
+    }
+    .allergen-chip .num {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--blue);
+      opacity: 0.6;
+    }
+    .allergen-chip svg {
+      width: 26px;
+      height: 26px;
+      color: var(--orange);
+    }
+    .allergen-chip span.lbl {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--blue);
+    }
+
+    .no-allergens {
+      font-size: 12.5px;
+      font-style: italic;
+      color: var(--text-desc);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- DEFS: patrón de escamas compartido -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <pattern id="scales" width="44" height="36" patternUnits="userSpaceOnUse">
+        <rect width="44" height="36" fill="#2E8FD0"/>
+        <g fill="none" stroke="#FFFFFF" stroke-width="1.6">
+          <circle cx="22" cy="0" r="22"/>
+          <circle cx="0" cy="18" r="22"/>
+          <circle cx="44" cy="18" r="22"/>
+          <circle cx="22" cy="36" r="22"/>
+        </g>
+      </pattern>
+    </defs>
+  </svg>
+
+  <!-- STICKY: HEADER + TABS -->
+  <div class="sticky-top" id="stickyTop">
+    <header class="header">
+      <div class="header-spacer"></div>
+      <div class="brand">Fernandet</div>
+      <div class="lang-toggle" id="langToggle" role="button" aria-label="Cambiar idioma">
+        <span class="l on" id="lEs">ES</span>
+        <span class="sep">|</span>
+        <span class="l" id="lEn">EN</span>
+      </div>
+    </header>
+    <div class="tabs-wrap">
+      <div class="tabs" id="tabs"></div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <img class="hero-logo" src="logo/logofernandet.png" alt="Fernandet">
+    <div class="hero-name">Fernandet</div>
+    <div class="hero-tagline" data-es="Arrocería · Restaurante" data-en="Rice House · Restaurant">Arrocería · Restaurante</div>
+    <div class="hero-award"
+      data-es="1er Premio · Concurs Internacional de Paella Valenciana de Sueca (Local)"
+      data-en="1st Prize · Sueca International Valencian Paella Contest (Local)">
+      1er Premio · Concurs Internacional de Paella Valenciana de Sueca (Local)</div>
+    <div class="hero-wave">
+      <svg class="wave-svg" height="64" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <rect x="0" y="24" width="100%" height="40" fill="url(#scales)"/>
+        <g id="scallops-hero"></g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- SECCIONES (generadas por JS) -->
+  <main id="sections"></main>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <img class="footer-logo" src="logo/logofernandet.png" alt="Fernandet">
+    <div class="footer-name">Fernandet</div>
+    <div class="footer-address">
+      Carrer de Daniel Martí, 5<br>
+      46419 Playa de Sueca, Valencia
+    </div>
+    <div class="footer-reservas" data-es="Reservas" data-en="Bookings">Reservas</div>
+    <a class="footer-phone" href="tel:+34633979057">633 97 90 57</a>
+    <div class="footer-wave">
+      <svg class="wave-svg" height="110" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <rect x="0" y="24" width="100%" height="86" fill="url(#scales)"/>
+        <g id="scallops-footer"></g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="modal">
+      <div class="modal-band">
+        <svg preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="100%" height="100%" fill="url(#scales)"/>
+        </svg>
+        <div class="modal-topbar">
+          <button class="modal-btn" id="modalBack" aria-label="Cerrar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2456A6" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          </button>
+          <button class="modal-btn" id="modalCloseX" aria-label="Cerrar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2456A6" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="modal-cat" id="modalCat"></div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-product-row">
+          <div class="modal-product-name" id="modalName"></div>
+          <div class="modal-product-price" id="modalPrice"></div>
+        </div>
+        <span class="modal-badge-cenas" id="modalCenas" style="display:none"></span>
+        <p class="modal-desc" id="modalDesc"></p>
+        <p class="modal-note" id="modalNote"></p>
+        <div class="allergens-heading" id="modalAllergensLabel">ALÉRGENOS</div>
+        <div class="allergens-row" id="modalAllergens"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ─── IDIOMA ─── */
+    let lang = 'es';
+
+    /* ─── ALÉRGENOS 1-14 ─── */
+    const ALLERGENS = {
+      1:  { es:'Gluten',       en:'Gluten' },
+      2:  { es:'Crustáceos',   en:'Crustaceans' },
+      3:  { es:'Huevos',       en:'Eggs' },
+      4:  { es:'Pescado',      en:'Fish' },
+      5:  { es:'Cacahuetes',   en:'Peanuts' },
+      6:  { es:'Soja',         en:'Soy' },
+      7:  { es:'Lácteos',      en:'Dairy' },
+      8:  { es:'Frutos secos', en:'Tree nuts' },
+      9:  { es:'Apio',         en:'Celery' },
+      10: { es:'Mostaza',      en:'Mustard' },
+      11: { es:'Sésamo',       en:'Sesame' },
+      12: { es:'Sulfitos',     en:'Sulphites' },
+      13: { es:'Altramuces',   en:'Lupins' },
+      14: { es:'Moluscos',     en:'Molluscs' },
+    };
+
+    const ALLERGEN_ICONS = {
+      1:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="21" x2="12" y2="5"/><path d="M12 17 Q9 14 7 11 Q9 8 12 9 Q15 8 17 11 Q15 14 12 17Z"/><path d="M12 12 Q9 9 8 7 Q10 5 12 6 Q14 5 16 7 Q15 9 12 12Z"/></svg>`,
+      2:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19 C5 16 5 12 8 10 L14 6 C17 4 20 6 20 9 C20 12 17 14 14 13 L11 12 C9 11 8 12 8 14 L7 19Z"/><line x1="7" y1="19" x2="5" y2="21"/><line x1="9" y1="17" x2="7" y2="19"/></svg>`,
+      3:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3 C7 3 5 8 5 13 C5 18 8 21 12 21 C16 21 19 18 19 13 C19 8 17 3 12 3Z"/></svg>`,
+      4:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12 C5 7 10 5 14 8 C17 10 18 8 20 5 C20 9 21 12 20 19 C18 16 17 14 14 16 C10 19 5 17 3 12Z"/><circle cx="16" cy="10" r="1" fill="currentColor"/></svg>`,
+      5:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 C6 4 5 7 6 9 C7 11 7 12 6 14 C5 17 7 20 10 20 C12 20 13 18 13 16 C13 14 14 13 16 12 C18 11 19 8 17 6 C15 4 12 5 11 6 C10 5 10 4 9 4Z"/><circle cx="9" cy="8" r="0.5" fill="currentColor"/><circle cx="11" cy="15" r="0.5" fill="currentColor"/></svg>`,
+      6:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 C7 3 4 7 4 12 C4 17 7 21 12 21 C17 21 20 17 20 12 C20 7 17 3 12 3Z"/><path d="M12 8 C10 8 9 10 9 12 C9 14 10 16 12 16 C14 16 15 14 15 12 C15 10 14 8 12 8Z"/></svg>`,
+      7:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 L6 8 C5 10 5 12 5 14 C5 18 8 21 12 21 C16 21 19 18 19 14 C19 12 19 10 18 8 L16 3 Z"/><line x1="8" y1="3" x2="16" y2="3"/></svg>`,
+      8:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 C8 3 5 6 5 11 C5 16 8 21 12 21 C16 21 19 16 19 11 C19 6 16 3 12 3Z"/><path d="M12 3 C10 7 10 16 12 21"/><path d="M12 3 C14 7 14 16 12 21"/><path d="M5.5 9 C9 11 15 11 18.5 9"/></svg>`,
+      9:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21 L10 8 C10 6 9 5 8 4"/><path d="M13 21 L13 8 C13 6 14 5 15 3"/><path d="M17 21 L16 9 C16 7 17 6 18 5"/><path d="M8 4 C9 3 11 3 11 5"/><path d="M15 3 C16 2 18 3 17 5"/></svg>`,
+      10: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8 L10 5 L14 5 L14 8"/><path d="M9 8 L15 8 L16 12 L16 19 C16 20 15 21 14 21 L10 21 C9 21 8 20 8 19 L8 12 Z"/><line x1="11" y1="3" x2="13" y2="3"/></svg>`,
+      11: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><ellipse cx="8" cy="8" rx="2" ry="2.6" transform="rotate(-20 8 8)"/><ellipse cx="16" cy="8" rx="2" ry="2.6" transform="rotate(20 16 8)"/><ellipse cx="8" cy="16" rx="2" ry="2.6" transform="rotate(20 8 16)"/><ellipse cx="16" cy="16" rx="2" ry="2.6" transform="rotate(-20 16 16)"/><ellipse cx="12" cy="12" rx="2" ry="2.6"/></svg>`,
+      12: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 L18 7.5 L18 14.5 L12 18 L6 14.5 L6 7.5 Z"/><text x="12" y="13.5" text-anchor="middle" font-size="6" font-family="sans-serif" fill="currentColor" stroke="none" font-weight="bold">E-X</text></svg>`,
+      13: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="9" cy="9" r="3.2"/><circle cx="15.5" cy="12" r="3.2"/><circle cx="10" cy="16" r="3.2"/></svg>`,
+      14: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 C7 4 4 8 4 12 C4 16 6 19 8 20 L16 20 C18 19 20 16 20 12 C20 8 17 4 12 4Z"/><path d="M12 4 L12 20"/><path d="M12 4 C9 8 8 15 8 20"/><path d="M12 4 C15 8 16 15 16 20"/></svg>`,
+    };
+
+    /* ─── CARTA ─── */
+    const MENU = [
+      {
+        id: 'tapas',
+        tab:   { es:'Tapas', en:'Tapas' },
+        title: { es:'Tapas', en:'Tapas' },
+        items: [
+          { name:{es:'Bravas',en:'Patatas Bravas'}, price:'8.90', alg:[3] },
+          { name:{es:'Flor de alcachofa con foie, cecina de vaca y yema curada',en:'Artichoke flower with foie, cured beef & cured egg yolk'}, price:'14.30', alg:[3] },
+          { name:{es:'Croquetas de Jamón',en:'Ham Croquettes'}, ud:true, price:'2.90', alg:[1,7,3] },
+          { name:{es:'Ensaladilla Rusa',en:'Russian Salad'}, price:'8.70', alg:[3,4,7] },
+          { name:{es:'Tartar de cecina de vaca con yema curada',en:'Cured beef tartare with cured egg yolk'}, price:'16.90', alg:[1,3,7,10,12] },
+          { name:{es:'Jamón Ibérico y Queso Curado',en:'Iberian Ham & Cured Cheese'}, price:'12.90', alg:[7] },
+          { name:{es:'Morro',en:'Crispy Pork Snout'}, price:'7.90', alg:[] },
+          { name:{es:'Saquitos de Queso de Cabra y Verdura',en:'Goat Cheese & Vegetable Parcels'}, price:'7.80', alg:[1,7] },
+          { name:{es:'Camembert Crujiente',en:'Crispy Camembert'}, ud:true, price:'2.60', alg:[1,7] },
+          { name:{es:'Bacon Cheese',en:'Bacon Cheese'}, price:'8.70', alg:[3,7] },
+          { name:{es:'Berenjenas a la Miel',en:'Aubergine with Honey'}, price:'8.70', alg:[1] },
+          { name:{es:'Hogaza de pan con tomate y ajoaceite',en:'Bread loaf with tomato & garlic aioli'}, price:'5.90', alg:[1] },
+        ],
+      },
+      {
+        id: 'tapas-mar',
+        tab:   { es:'Del Mar', en:'From the Sea' },
+        title: { es:'Tapas del Mar', en:'Sea Tapas' },
+        items: [
+          { name:{es:'Anchoas Cantábrico',en:'Cantabrian Anchovies'}, ud:true, price:'2.80', alg:[4] },
+          { name:{es:'Boquerones en Vinagre',en:'Fresh Anchovies in Vinegar'}, price:'8.60', alg:[4] },
+          { name:{es:'Calamares a la Romana',en:'Battered Squid Rings'}, price:'12.80', alg:[1,4] },
+          { name:{es:'Gambas al Ajillo',en:'Garlic Prawns'}, price:'9.70', alg:[2] },
+          { name:{es:'Piruletas de Langostinos',en:'King Prawn Lollipops'}, ud:true, price:'2.00', alg:[2] },
+          { name:{es:'Puntillas',en:'Baby Squid'}, price:'11.90', alg:[1,4] },
+          { name:{es:'Sepionet Playa',en:'Beach-Style Baby Cuttlefish'}, price:'13.50', alg:[4] },
+          { name:{es:'Calamar Nacional Trinchado',en:'Sliced National Squid'}, price:'market', alg:[4] },
+          { name:{es:'Pata de Pulpo',en:'Octopus Leg'}, price:'19.80', alg:[4] },
+          { name:{es:'Pulpo y Gambones en Cama de Patata',en:'Octopus & King Prawns on a Potato Bed'}, price:'22.80', alg:[4,2] },
+          { name:{es:'Zamburiña al Foie',en:'Queen Scallop with Foie'}, ud:true, price:'3.60', alg:[13] },
+          { name:{es:'Tellinas',en:'Wedge Clams'}, price:'market', alg:[14] },
+          { name:{es:'Gambitas Cristal',en:'Crystal Shrimp'}, price:'9.70', alg:[1,2] },
+        ],
+      },
+      {
+        id: 'ensaladas',
+        tab:   { es:'Ensaladas', en:'Salads' },
+        title: { es:'Ensaladas', en:'Salads' },
+        items: [
+          { name:{es:'Ensalada Fernandet',en:'Fernandet Salad'}, price:'13.40', alg:[7,8,11],
+            desc:{es:'Brotes frescos, tomate, pechuga, cebolla caramelizada, frutos secos, queso de cabra y crema de vinagre de Módena',
+                  en:'Fresh sprouts, tomato, chicken breast, caramelised onion, nuts, goat cheese and Modena vinegar cream'} },
+          { name:{es:'Ensalada Especial',en:'Special Salad'}, price:'13.00', alg:[7,3],
+            desc:{es:'Brotes frescos, tomate, huevo duro, aguacate, aceitunas, queso fresco y aliño Pedro Ximénez',
+                  en:'Fresh sprouts, tomato, boiled egg, avocado, olives, fresh cheese and Pedro Ximénez dressing'} },
+          { name:{es:'Ensalada de Ventresca',en:'Tuna Belly Salad'}, price:'13.90', alg:[4],
+            desc:{es:'Ventresca, tomate, cebolla, piparras, olivas y crema de vinagre de Módena',
+                  en:'Tuna belly, tomato, onion, piparra peppers, olives and Modena vinegar cream'} },
+          { name:{es:'Ensalada de Burrata Ahumada',en:'Smoked Burrata Salad'}, price:'13.90', alg:[7,8],
+            desc:{es:'Burrata ahumada sobre pesto de pistacho y mermelada de tomate con piñones',
+                  en:'Smoked burrata on pistachio pesto and tomato jam with pine nuts'} },
+        ],
+      },
+      {
+        id: 'arroces',
+        tab:   { es:'Arroces', en:'Rice' },
+        title: { es:'Arroces', en:'Rice Dishes' },
+        noteTop:    { es:'*Los arroces pueden ser secos o melosos', en:'*Rice dishes can be dry or creamy' },
+        noteBottom: { es:'Los arroces se harán por encargo antes de las <span class="hl">12:00h</span>', en:'Rice dishes must be ordered before <span class="hl">12:00h</span>' },
+        items: [
+          { name:{es:'Cangrejo Azul y Sepia Sucia',en:'Blue Crab & "Dirty" Cuttlefish'}, price:'17.30', alg:[2,4,13] },
+          { name:{es:'Pato, Foie, Pollo y Setas',en:'Duck, Foie, Chicken & Mushrooms'}, price:'16.90', alg:[] },
+          { name:{es:'Sepia, Gambas y Rape',en:'Cuttlefish, Prawns & Monkfish'}, price:'16.90', alg:[2,4,13] },
+          { name:{es:'Chipirón, Gamba Rallada, Alcachofas y Ajos Tiernos',en:'Baby Squid, Grated Prawn, Artichokes & Young Garlic'}, price:'17.90', alg:[2,4,13] },
+          { name:{es:'Paella de Verdura',en:'Vegetable Paella'}, price:'14.70', alg:[] },
+          { name:{es:'Paella Valenciana',en:'Valencian Paella'}, price:'15.90', alg:[] },
+          { name:{es:'Carabineros y Sepia',en:'Scarlet Prawns & Cuttlefish'}, price:'25.90', alg:[2,4,13] },
+          { name:{es:'Paella Marisco',en:'Seafood Paella'}, price:'16.90', alg:[2,4,13] },
+          { name:{es:'Paella de Pulpo y Gambas',en:'Octopus & Prawn Paella'}, price:'18.60', alg:[2,13] },
+          { name:{es:'Arroz del Señoret',en:'"Señoret" Rice'}, price:'15.90', alg:[2,4,13] },
+          { name:{es:'Arroz Negro',en:'Black Rice'}, price:'15.90', alg:[2,4,13] },
+          { name:{es:'Fide "Foie" con Pollo, Pato y Setas',en:'"Foie" Fideuà with Chicken, Duck & Mushrooms'}, price:'16.90', alg:[] },
+          { name:{es:'Fideuà Marisco',en:'Seafood Fideuà'}, price:'16.90', alg:[2,4,13] },
+          { name:{es:'Secreto Ibérico, Costilla, Puerro, Espinacas y Piñones',en:'Iberian Secreto, Ribs, Leek, Spinach & Pine Nuts'}, price:'14.90', alg:[8] },
+          { name:{es:'Bogavante',en:'Lobster'}, price:'19.70', alg:[2,4] },
+          { name:{es:'Nécoras y Gamba Rayada',en:'Velvet Crab & Striped Prawn'}, price:'17.90', alg:[2,4,13] },
+          { name:{es:'All i Pebre',en:'All i Pebre'}, price:'14.90', alg:[] },
+        ],
+      },
+      {
+        id: 'combinados',
+        tab:   { es:'Combinados', en:'Combos' },
+        title: { es:'Platos Combinados', en:'Combo Plates' },
+        items: [
+          { name:{es:'Solomillo',en:'Tenderloin'}, price:'22.90', alg:[],
+            desc:{es:'Solomillo de ternera con foie y parmentier de patata', en:'Beef tenderloin with foie and potato parmentier'} },
+          { name:{es:'Entrecot',en:'Entrecôte'}, price:'21.90', alg:[3],
+            desc:{es:'Entrecot, verdura a la plancha, huevo frito y patatas', en:'Entrecôte, grilled vegetables, fried egg and chips'} },
+          { name:{es:'Chuletón Madurado',en:'Aged T-Bone Steak'}, price:'market', alg:[],
+            desc:{es:'Chuletón madurado 30 días, verduras a la plancha y patatas', en:'30-day aged T-bone steak, grilled vegetables and chips'} },
+          { name:{es:'Lubina',en:'Sea Bass'}, price:'19.80', alg:[3,4],
+            desc:{es:'Lubina a la plancha, salsa verde, huevo frito, ensalada y patatas', en:'Grilled sea bass, green sauce, fried egg, salad and chips'} },
+          { name:{es:'Sepionet',en:'Baby Cuttlefish'}, price:'19.90', alg:[2,13],
+            desc:{es:'Sepionet, gambones, calamares a la romana, ensalada y patatas', en:'Baby cuttlefish, king prawns, battered squid rings, salad and chips'} },
+          { name:{es:'Emperador',en:'Swordfish'}, price:'17.90', alg:[3,4],
+            desc:{es:'Emperador a la plancha, salsa verde, huevo frito, ensalada y patatas', en:'Grilled swordfish, green sauce, fried egg, salad and chips'} },
+          { name:{es:'Pollo',en:'Chicken'}, price:'13.90', alg:[3],
+            desc:{es:'Pechuga de pollo, ensalada, huevo frito y patatas', en:'Chicken breast, salad, fried egg and chips'} },
+          { name:{es:'Verduras',en:'Vegetables'}, price:'16.90', alg:[],
+            desc:{es:'Parrillada de verduras de temporada', en:'Grilled seasonal vegetables'} },
+        ],
+      },
+      {
+        id: 'sartenes',
+        tab:   { es:'Sartenes', en:'Skillets' },
+        title: { es:'Sartenes', en:'Skillets' },
+        items: [
+          { name:{es:'Gourmet',en:'Gourmet'}, price:'13.90', alg:[1,3,7],
+            desc:{es:'Patatas panadera, foie, bacon, champiñones, cebolla y huevos fritos', en:'Baker-style potatoes, foie, bacon, mushrooms, onion and fried eggs'} },
+          { name:{es:'Sartén Pobre',en:'"Poor Man\'s" Skillet'}, price:'10.90', alg:[3],
+            desc:{es:'Patatas panadera, jamón serrano y huevos fritos', en:'Baker-style potatoes, Serrano ham and fried eggs'} },
+          { name:{es:'Sartén Fernandet',en:'Fernandet Skillet'}, price:'12.90', alg:[3],
+            desc:{es:'Patatas panadera, lomo, pimiento, bacon, cebolla y huevos fritos', en:'Baker-style potatoes, pork loin, pepper, bacon, onion and fried eggs'} },
+        ],
+      },
+      {
+        id: 'hamburguesas',
+        tab:   { es:'Hamburguesas', en:'Burgers' },
+        title: { es:'Hamburguesas', en:'Burgers' },
+        noteBottom: { es:'Todas nuestras hamburguesas vienen acompañadas de patatas fritas', en:'All our burgers are served with fries' },
+        items: [
+          { name:{es:'Wagyu',en:'Wagyu'}, price:'14.90', alg:[1,7,12],
+            desc:{es:'150 gr. carne Wagyu (Finca Santa Rosalía), papada ibérica, cebolla, queso brie y dátiles', en:'150 g Wagyu beef (Finca Santa Rosalía), Iberian pork jowl, onion, Brie cheese and dates'} },
+          { name:{es:'Fernandet',en:'Fernandet'}, price:'12.90', alg:[1,7,12],
+            desc:{es:'Carne de caballo, roquefort, cebolla frita, brotes frescos, tomate y mostaza a la miel', en:'Horse meat, Roquefort, fried onion, fresh sprouts, tomato and honey mustard'} },
+          { name:{es:'Vaquera “Angus”',en:'"Angus" Cowgirl'}, price:'14.40', alg:[1,7,12],
+            desc:{es:'210 gr. carne “Black Angus”, bacon, cheddar, tomate y cebolla', en:'210 g "Black Angus" beef, bacon, cheddar, tomato and onion'} },
+          { name:{es:'Campera',en:'Country'}, price:'11.90', alg:[1,3,7,12],
+            desc:{es:'Carne de ternera o pollo, bacon, huevo frito, queso, lechuga y tomate', en:'Beef or chicken, bacon, fried egg, cheese, lettuce and tomato'} },
+          { name:{es:'Vegana',en:'Vegan'}, price:'12.90', alg:[1,7,12],
+            desc:{es:'Burguer 100% vegetal, aguacate, tomate, lechuga y cebolla', en:'100% plant-based burger, avocado, tomato, lettuce and onion'} },
+        ],
+      },
+      {
+        id: 'sandwiches',
+        tab:   { es:'Sandwiches', en:'Sandwiches' },
+        title: { es:'Sandwiches', en:'Sandwiches' },
+        badge: { es:'SÓLO CENAS', en:'DINNER ONLY' },
+        items: [
+          { name:{es:'Mixto',en:'Ham & Cheese'}, price:'4.90', alg:[1,7],
+            desc:{es:'Jamón york y queso', en:'Cooked ham and cheese'} },
+          { name:{es:'Fernandet',en:'Fernandet'}, price:'8.80', alg:[1,3,7],
+            desc:{es:'Pechuga empanada, queso, bacon, huevo frito, cebolla caramelizada, tomate, lechuga y mayonesa', en:'Breaded chicken breast, cheese, bacon, fried egg, caramelised onion, tomato, lettuce and mayonnaise'} },
+          { name:{es:'Vegetal',en:'Veggie'}, price:'7.40', alg:[1,3,7],
+            desc:{es:'Huevo duro, aguacate, lechuga, tomate y mayonesa', en:'Boiled egg, avocado, lettuce, tomato and mayonnaise'} },
+          { name:{es:'Campero',en:'Country'}, price:'7.90', alg:[1,3,7],
+            desc:{es:'Pechuga, bacon, queso, tomate, lechuga, huevo frito y mayonesa', en:'Chicken breast, bacon, cheese, tomato, lettuce, fried egg and mayonnaise'} },
+        ],
+      },
+      {
+        id: 'infantil',
+        tab:   { es:'Infantil', en:'Kids' },
+        title: { es:'Infantil', en:'Kids Menu' },
+        items: [
+          { name:{es:'Sandwich Mixto y Patatas',en:'Ham & Cheese Sandwich with Fries'}, price:'6.70', alg:[1,7] },
+          { name:{es:'Tiras de Pollo y Patatas',en:'Chicken Strips with Fries'}, price:'6.80', alg:[1,3] },
+        ],
+      },
+      {
+        id: 'bocadillos',
+        tab:   { es:'Bocadillos', en:'Baguettes' },
+        title: { es:'Bocadillos', en:'Baguettes' },
+        badge: { es:'SÓLO CENAS', en:'DINNER ONLY' },
+        items: [
+          { name:{es:'Chivito',en:'Chivito'}, price:'9.90', alg:[1,3,7],
+            desc:{es:'Lomo, bacon, huevo frito, queso, lechuga, tomate y mayonesa', en:'Pork loin, bacon, fried egg, cheese, lettuce, tomato and mayonnaise'} },
+          { name:{es:'Brascada',en:'Brascada'}, price:'9.90', alg:[1],
+            desc:{es:'Ternera, jamón serrano y cebolla frita', en:'Beef, Serrano ham and fried onion'} },
+          { name:{es:'Noruego',en:'Norwegian'}, price:'9.90', alg:[1,4,7],
+            desc:{es:'Salmón ahumado, queso fresco y tomate', en:'Smoked salmon, fresh cheese and tomato'} },
+          { name:{es:'Catalana',en:'Catalan'}, price:'8.70', alg:[1],
+            desc:{es:'Tomate, jamón serrano y aceite de oliva', en:'Tomato, Serrano ham and olive oil'} },
+          { name:{es:'Serranito',en:'Serranito'}, price:'8.80', alg:[1,7],
+            desc:{es:'Lomo, jamón serrano, tomate y queso', en:'Pork loin, Serrano ham, tomato and cheese'} },
+          { name:{es:'Sepia',en:'Cuttlefish'}, price:'10.70', alg:[1,4,7],
+            desc:{es:'Sepia a la plancha, picadillo y mayonesa', en:'Grilled cuttlefish, "picadillo" and mayonnaise'} },
+          { name:{es:'Calamares',en:'Squid'}, price:'9.80', alg:[1,4,7],
+            desc:{es:'Calamares a la romana y mayonesa', en:'Battered squid rings and mayonnaise'} },
+          { name:{es:'Fernandet',en:'Fernandet'}, price:'9.80', alg:[1,3,7],
+            desc:{es:'Lomo, patatas, pimiento, queso, huevo frito y mayonesa', en:'Pork loin, chips, pepper, cheese, fried egg and mayonnaise'} },
+          { name:{es:'Gallinita',en:'Gallinita'}, price:'8.60', alg:[1,3,7],
+            desc:{es:'Patatas, pechuga, huevo frito y mayonesa', en:'Chips, chicken breast, fried egg and mayonnaise'} },
+          { name:{es:'Caballo',en:'Horse Meat'}, price:'9.70', alg:[1,7],
+            desc:{es:'Carne de caballo, queso y tomate', en:'Horse meat, cheese and tomato'} },
+          { name:{es:'Puntilla',en:'Baby Squid'}, price:'9.60', alg:[1,4,7],
+            desc:{es:'Puntilla rebozada y mayonesa', en:'Battered baby squid and mayonnaise'} },
+        ],
+      },
+    ];
+
+    /* ─── HELPERS ─── */
+    function priceHTML(price, l, big) {
+      if (price === 'market') {
+        return l === 'es' ? 'SEGÚN MERCADO' : 'MARKET PRICE';
+      }
+      const [euros, cents] = price.split('.');
+      return `${euros}.<sup>${cents} €</sup>`;
+    }
+
+    function algListHTML(alg) {
+      if (!alg || !alg.length) return '';
+      return `<span class="alg">(${alg.join(',')})</span>`;
+    }
+
+    /* ─── RENDER SECCIONES + TABS ─── */
+    const tabsEl = document.getElementById('tabs');
+    const sectionsEl = document.getElementById('sections');
+
+    MENU.forEach((sec, si) => {
+      const btn = document.createElement('button');
+      btn.className = 'tab' + (si === 0 ? ' active' : '');
+      btn.dataset.target = 'sec-' + sec.id;
+      btn.textContent = sec.tab[lang];
+      tabsEl.appendChild(btn);
+
+      const section = document.createElement('section');
+      section.className = 'section';
+      section.id = 'sec-' + sec.id;
+
+      let html = `<div class="section-head">
+        <h2 class="section-title" data-i="title" data-si="${si}">${sec.title[lang]}</h2>
+        ${sec.badge ? `<span class="section-badge" data-i="badge" data-si="${si}">${sec.badge[lang]}</span>` : ''}
+      </div>`;
+      if (sec.noteTop) html += `<p class="section-note" data-i="noteTop" data-si="${si}">${sec.noteTop[lang]}</p>`;
+
+      sec.items.forEach((item, ii) => {
+        const udTag = item.ud ? ` <span class="ud">${lang==='es'?'UD.':'EACH'}</span>` : '';
+        html += `<div class="dish" data-si="${si}" data-ii="${ii}">
+          <div class="dish-row">
+            <span class="dish-name"><span class="nm">${item.name[lang]}</span>${udTag}${algListHTML(item.alg)}</span>
+            <span class="dish-price${item.price==='market'?' market':''}">${priceHTML(item.price, lang)}</span>
+          </div>
+          ${item.desc ? `<div class="dish-desc">${item.desc[lang]}</div>` : ''}
+        </div>`;
+      });
+
+      if (sec.noteBottom) html += `<p class="section-note-bottom" data-i="noteBottom" data-si="${si}">${sec.noteBottom[lang]}</p>`;
+      section.innerHTML = html;
+      sectionsEl.appendChild(section);
+    });
+
+    /* ─── SCALLOPS (borde festoneado de las olas) ─── */
+    function buildScallops(groupId, y, r) {
+      const g = document.getElementById(groupId);
+      if (!g) return;
+      const w = 560; // cubre hasta 480px + margen
+      let d = `M0 ${y+r*3} L0 ${y}`;
+      for (let x = 0; x < w; x += r * 2) d += ` a${r} ${r} 0 0 1 ${r*2} 0`;
+      d += ` L${w} ${y+r*3} L0 ${y+r*3} Z`;
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', d);
+      p.setAttribute('fill', 'url(#scales)');
+      g.appendChild(p);
+    }
+    buildScallops('scallops-hero', 12, 20);
+    buildScallops('scallops-footer', 12, 22);
+
+    /* ─── MODAL ─── */
+    const overlay    = document.getElementById('modalOverlay');
+    const modal      = document.getElementById('modal');
+    const modalCat   = document.getElementById('modalCat');
+    const modalName  = document.getElementById('modalName');
+    const modalPrice = document.getElementById('modalPrice');
+    const modalDesc  = document.getElementById('modalDesc');
+    const modalNote  = document.getElementById('modalNote');
+    const modalCenas = document.getElementById('modalCenas');
+    const modalAllergens      = document.getElementById('modalAllergens');
+    const modalAllergensLabel = document.getElementById('modalAllergensLabel');
+
+    let currentSi = null, currentIi = null;
+
+    function renderModal(si, ii, l) {
+      const sec = MENU[si], item = sec.items[ii];
+      modalCat.textContent = sec.title[l].toUpperCase();
+      modalName.textContent = item.name[l] + (item.ud ? (l==='es' ? ' (UD.)' : ' (EACH)') : '');
+      modalPrice.innerHTML = priceHTML(item.price, l);
+      modalPrice.classList.toggle('market', item.price === 'market');
+
+      if (sec.badge) {
+        modalCenas.textContent = '· ' + sec.badge[l] + ' ·';
+        modalCenas.style.display = '';
+      } else {
+        modalCenas.style.display = 'none';
+      }
+
+      modalDesc.textContent = item.desc ? item.desc[l] : '';
+      modalDesc.style.display = item.desc ? '' : 'none';
+
+      if (sec.noteBottom && sec.id === 'arroces') {
+        modalNote.innerHTML = sec.noteTop[l] + ' · ' + sec.noteBottom[l];
+        modalNote.style.display = '';
+      } else if (sec.noteBottom) {
+        modalNote.innerHTML = sec.noteBottom[l];
+        modalNote.style.display = '';
+      } else {
+        modalNote.style.display = 'none';
+      }
+
+      modalAllergensLabel.textContent = l === 'en' ? 'ALLERGENS' : 'ALÉRGENOS';
+      modalAllergens.innerHTML = '';
+      if (item.alg && item.alg.length) {
+        item.alg.forEach(n => {
+          const chip = document.createElement('div');
+          chip.className = 'allergen-chip';
+          chip.innerHTML = `<span class="num">${n}</span>${ALLERGEN_ICONS[n] || ''}<span class="lbl">${ALLERGENS[n][l]}</span>`;
+          modalAllergens.appendChild(chip);
+        });
+      } else {
+        modalAllergens.innerHTML = `<span class="no-allergens">${l==='es' ? 'Consultar alérgenos con nuestro personal' : 'Please ask our staff about allergens'}</span>`;
+      }
+    }
+
+    function openModal(si, ii) {
+      currentSi = si; currentIi = ii;
+      renderModal(si, ii, lang);
+      overlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      modal.scrollTop = 0;
+    }
+    function closeModal() {
+      overlay.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('modalBack').addEventListener('click', closeModal);
+    document.getElementById('modalCloseX').addEventListener('click', closeModal);
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    document.querySelectorAll('.dish').forEach(el => {
+      el.addEventListener('click', () => openModal(+el.dataset.si, +el.dataset.ii));
+    });
+
+    /* ─── NAVEGACIÓN POR TABS ─── */
+    const tabEls = document.querySelectorAll('.tab');
+    tabEls.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabEls.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const target = document.getElementById(tab.dataset.target);
+        if (target) {
+          const stickyH = document.getElementById('stickyTop').offsetHeight;
+          const top = target.getBoundingClientRect().top + window.scrollY - stickyH - 4;
+          window.scrollTo({ top, behavior: 'smooth' });
+        }
+      });
+    });
+
+    /* ─── INTERSECTION OBSERVER ─── */
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          tabEls.forEach(t => t.classList.toggle('active', t.dataset.target === id));
+          const activeTab = document.querySelector(`.tab[data-target="${id}"]`);
+          if (activeTab) activeTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+      });
+    }, { rootMargin: '-120px 0px -60% 0px', threshold: 0 });
+
+    MENU.forEach(sec => {
+      const el = document.getElementById('sec-' + sec.id);
+      if (el) observer.observe(el);
+    });
+
+    /* ─── SOMBRA STICKY ─── */
+    const stickyTop = document.getElementById('stickyTop');
+    window.addEventListener('scroll', () => {
+      stickyTop.classList.toggle('scrolled', window.scrollY > 4);
+    }, { passive: true });
+
+    /* ─── CAMBIO DE IDIOMA ─── */
+    function applyLang(l) {
+      lang = l;
+      document.documentElement.lang = l;
+      document.getElementById('lEs').classList.toggle('on', l === 'es');
+      document.getElementById('lEn').classList.toggle('on', l === 'en');
+
+      document.querySelectorAll('[data-es][data-en]').forEach(el => {
+        el.textContent = el.dataset[l];
+      });
+
+      // tabs
+      tabEls.forEach((t, i) => { t.textContent = MENU[i].tab[l]; });
+
+      // secciones
+      document.querySelectorAll('[data-i]').forEach(el => {
+        const sec = MENU[+el.dataset.si];
+        const key = el.dataset.i;
+        if (key === 'noteBottom' || key === 'noteTop') el.innerHTML = sec[key][l];
+        else el.textContent = sec[key][l];
+      });
+
+      // platos
+      document.querySelectorAll('.dish').forEach(el => {
+        const sec = MENU[+el.dataset.si];
+        const item = sec.items[+el.dataset.ii];
+        el.querySelector('.nm').textContent = item.name[l];
+        const ud = el.querySelector('.ud');
+        if (ud) ud.textContent = l === 'es' ? 'UD.' : 'EACH';
+        const priceEl = el.querySelector('.dish-price');
+        priceEl.innerHTML = priceHTML(item.price, l);
+        const descEl = el.querySelector('.dish-desc');
+        if (descEl && item.desc) descEl.textContent = item.desc[l];
+      });
+
+      if (overlay.classList.contains('open') && currentSi !== null) {
+        renderModal(currentSi, currentIi, l);
+      }
+    }
+
+    document.getElementById('langToggle').addEventListener('click', () => {
+      applyLang(lang === 'es' ? 'en' : 'es');
+    });
+  </script>
+</body>
+</html>
