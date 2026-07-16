@@ -343,24 +343,31 @@ Flyway crea las tablas en el primer arranque.
 
 ### 3. Colocar los ficheros
 
+El proyecto vive en `/opt/fernandet`, propiedad del usuario que ejecuta el servicio:
+
 ```bash
-sudo mkdir -p /opt/carta /var/lib/carta/imagenes
-sudo useradd -r -s /bin/false carta                 # usuario sin shell, solo para el servicio
-sudo cp target/carta-postres-*.jar /opt/carta/carta-postres.jar
-sudo chown -R carta:carta /opt/carta /var/lib/carta
+git clone git@github.com:apiqueres/fernandet.git /opt/fernandet
+cd /opt/fernandet
+./mvnw clean package
+cp target/carta-postres-*.jar /opt/fernandet/carta-postres.jar
 ```
 
-Las imágenes van a `/var/lib/carta`, **fuera** del directorio de despliegue: así un
-redespliegue no se lleva por delante las fotos que haya subido el cliente.
+El jar se copia a una ruta fija a propósito: `target/` se borra con cada `clean`, y la unidad
+systemd necesita una ruta que no cambie de nombre en cada versión.
+
+Las imágenes van a `/opt/fernandet/data/imagenes`, que **no se versiona** (está en `.gitignore`)
+y sobrevive a los redespliegues: un `git pull` no se lleva por delante las fotos del cliente.
 
 ### 4. Variables de entorno
 
 ```bash
-sudo cp .env.example /etc/carta/carta.env
-sudo chmod 600 /etc/carta/carta.env
-sudo chown carta:carta /etc/carta/carta.env
-sudo nano /etc/carta/carta.env
+cp .env.example .env
+chmod 600 .env          # contiene la password de la base de datos y el secreto JWT
+nano .env
 ```
+
+La unidad systemd lee este mismo fichero con `EnvironmentFile=/opt/fernandet/.env`, así que no
+hay dos copias de la configuración que puedan desincronizarse.
 
 Para producción:
 
@@ -368,54 +375,71 @@ Para producción:
 DB_URL=jdbc:postgresql://localhost:5432/carta_postres
 DB_USER=carta
 DB_PASSWORD=<la password fuerte del paso 2>
-SERVER_PORT=8080
+SERVER_PORT=8081
 JWT_SECRETO=<openssl rand -base64 48>
 ADMIN_INICIAL_USERNAME=admin
 ADMIN_INICIAL_PASSWORD=<password del primer arranque>
-IMAGENES_DIRECTORIO=/var/lib/carta/imagenes
+IMAGENES_DIRECTORIO=./data/imagenes
 CORS_ORIGENES=https://www.dominio-del-cliente.com,https://dominio-del-cliente.com
 ```
 
-El `chmod 600` importa: el fichero contiene la password de la base de datos y el secreto JWT.
+> **El puerto no es cosmético.** En este servidor el 8080 lo ocupa `piq3d-backend.jar`, otra
+> aplicación. Arrancar la carta en el 8080 falla por puerto en uso y la deja caída. El valor
+> debe coincidir con el `proxy_pass` del bloque `location ^~ /reels-manager/` de Nginx.
+>
+> `IMAGENES_DIRECTORIO` es relativa a `WorkingDirectory=/opt/fernandet`, que fija la unidad.
 
 ### 5. Servicio systemd
 
-`/etc/systemd/system/carta.service`:
-
-```ini
-[Unit]
-Description=API Carta de Postres
-After=network.target postgresql.service
-
-[Service]
-Type=simple
-User=carta
-Group=carta
-EnvironmentFile=/etc/carta/carta.env
-ExecStart=/usr/bin/java -jar /opt/carta/carta-postres.jar
-SuccessExitStatus=143
-Restart=on-failure
-RestartSec=10
-
-# Endurecimiento: el servicio solo puede escribir en el directorio de imágenes.
-NoNewPrivileges=true
-PrivateTmp=true
-ProtectSystem=strict
-ProtectHome=true
-ReadWritePaths=/var/lib/carta/imagenes
-
-[Install]
-WantedBy=multi-user.target
-```
+La unidad está versionada en este repositorio: [`carta.service`](carta.service). Se instala
+copiándola:
 
 ```bash
+sudo cp /opt/fernandet/carta.service /etc/systemd/system/carta.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now carta
-sudo systemctl status carta
+systemctl status carta
 sudo journalctl -u carta -f          # el log del primer arranque confirma el seed del admin
 ```
 
+Antes de arrancarla, asegúrese de que no queda ningún proceso manual ocupando el puerto, o el
+servicio fallará al no poder abrirlo:
+
+```bash
+sudo pkill -f 'spring-boot:run'; sudo pkill -f 'CartaApplication'
+```
+
+Detalles de la unidad que conviene entender antes de tocarla:
+
+- **`After=postgresql.service`** — la aplicación valida el esquema contra Flyway al arrancar. Sin
+  esperar a Postgres, al reiniciar el servidor arrancaría antes que la base de datos y moriría en
+  el primer intento.
+- **`Restart=always` + `RestartSec=10`** — si la aplicación se cae, vuelve sola. Verificado con un
+  `kill -9`: systemd la levantó de nuevo en 14 segundos.
+- **`SuccessExitStatus=143`** — 143 = 128 + SIGTERM, que es como termina la JVM cuando systemd la
+  para. Sin esta línea, cada parada limpia se registraría como fallo.
+- **Ejecuta el jar, no `mvnw spring-boot:run`** — una JVM en vez de dos, sin Maven de por medio y
+  con un arranque mucho más rápido. `mvnw spring-boot:run` es para desarrollo.
+- **`ReadWritePaths=/opt/fernandet/data`** — con `ProtectSystem=strict`, el resto del disco es de
+  solo lectura para el servicio. Lo único que necesita escribir son las imágenes.
+
 ### 6. Nginx
+
+> **Si la aplicación se sirve bajo un prefijo de ruta** (aquí `/reels-manager/`) en un `server`
+> que ya tenga una `location` con expresión regular para ficheros estáticos, ese bloque **debe**
+> declararse con `^~`:
+>
+> ```nginx
+> location ^~ /reels-manager/ {     # sin el ^~, las imágenes devuelven 404
+> ```
+>
+> En Nginx una regex gana a un prefijo normal. Una regla como
+> `location ~* ^(?!/api/).*\.(png|jpg|...)$` se queda con
+> `/reels-manager/api/imagenes/foto.png` —no empieza por `/api/` y acaba en `.png`— y la resuelve
+> con `try_files` contra el disco: 404, sin llegar nunca a la aplicación. El síntoma engaña:
+> las subidas funcionan (no tienen extensión en la URL) pero las fotos no se ven, y como el
+> frontend sustituye la imagen rota por el icono de «sin fotografía», parece un fallo de subida.
+> `^~` le dice a Nginx que decida en ese prefijo y no evalúe las regex.
 
 `/etc/nginx/sites-available/carta`:
 
@@ -477,15 +501,29 @@ Y entre al panel con el admin inicial para **cambiar la password** desde
 
 ### Redespliegue
 
+**Backend:**
+
 ```bash
+cd /opt/fernandet
+git pull
 ./mvnw clean package
-sudo systemctl stop carta
-sudo cp target/carta-postres-*.jar /opt/carta/carta-postres.jar
-sudo chown carta:carta /opt/carta/carta-postres.jar
-sudo systemctl start carta
+cp target/carta-postres-*.jar /opt/fernandet/carta-postres.jar
+sudo systemctl restart carta
+curl localhost:8081/actuator/health          # {"status":"UP"}
 ```
 
 Las migraciones nuevas se aplican solas al arrancar. Los datos y las imágenes no se tocan.
+
+**Frontend:** son ficheros estáticos; no hay que reiniciar nada.
+
+```bash
+cp /opt/fernandet/frontend/index.html       /var/www/piq3d/frontend/postres/index.html
+cp /opt/fernandet/frontend/admin/index.html /var/www/piq3d/frontend/postres/admin/index.html
+```
+
+> Este paso es una copia manual, no un despliegue automatizado: el frontend servido vive en
+> `/var/www/piq3d/frontend/postres/` y es una **copia**, no un enlace a este repositorio.
+> Editar aquí sin copiar no cambia nada de lo que ve el cliente.
 
 ---
 

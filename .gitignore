@@ -3,6 +3,10 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
+### Jar de despliegue ###
+# Se genera con `./mvnw package` y se copia aqui; no se versiona (59 MB).
+/carta-postres.jar
+
 ### Configuracion local con secretos ###
 .env
 

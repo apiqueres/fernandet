@@ -1,0 +1,37 @@
+[Unit]
+Description=Carta de Postres Fernandet (API)
+Documentation=https://github.com/apiqueres/fernandet
+# La app valida el esquema contra Flyway al arrancar: sin Postgres, no arranca.
+After=network-online.target postgresql.service
+Wants=network-online.target postgresql.service
+
+[Service]
+Type=simple
+User=piq3d
+Group=piq3d
+WorkingDirectory=/opt/fernandet
+
+# IMAGENES_DIRECTORIO es relativa (./data/imagenes): depende de WorkingDirectory.
+EnvironmentFile=/opt/fernandet/.env
+
+# El jar directamente, no `mvnw spring-boot:run`: una JVM en vez de dos, sin Maven
+# de por medio, y arranque mucho mas rapido.
+ExecStart=/usr/bin/java -jar /opt/fernandet/carta-postres.jar
+
+# 143 = 128 + SIGTERM(15): es como termina la JVM cuando systemd la para. Sin esto,
+# cada parada limpia se registraria como fallo.
+SuccessExitStatus=143
+
+Restart=always
+RestartSec=10
+
+# --- Endurecimiento ---
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+# Lo unico que el servicio necesita escribir: las imagenes de los postres.
+ReadWritePaths=/opt/fernandet/data
+
+[Install]
+WantedBy=multi-user.target
