@@ -1,0 +1,67 @@
+server:
+  port: ${SERVER_PORT:8080}
+  # Nginx va delante en produccion: sin esto la app veria siempre la IP del proxy.
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: carta-postres
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/carta_postres}
+    username: ${DB_USER:carta}
+    password: ${DB_PASSWORD:}
+
+  jpa:
+    hibernate:
+      # El esquema lo gobierna Flyway. Hibernate nunca toca el DDL.
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    # false a proposito: V1 es la primera migracion. Con true, un esquema no vacio sin tabla
+    # de historial haria baseline en la version 1 y V1 se marcaria como aplicada sin ejecutarse.
+    baseline-on-migrate: false
+
+  servlet:
+    multipart:
+      max-file-size: ${IMAGEN_TAMANO_MAXIMO:3MB}
+      max-request-size: ${IMAGEN_TAMANO_MAXIMO:3MB}
+
+carta:
+  jwt:
+    secreto: ${JWT_SECRETO}
+    expiracion-segundos: ${JWT_EXPIRACION_SEGUNDOS:86400}
+
+  cors:
+    origenes-permitidos: ${CORS_ORIGENES:http://localhost:4200,http://localhost:3000,http://localhost:5173}
+
+  imagenes:
+    directorio: ${IMAGENES_DIRECTORIO:./data/imagenes}
+    url-publica: ${IMAGENES_URL_PUBLICA:/api/imagenes}
+    tamano-maximo-bytes: ${IMAGEN_TAMANO_MAXIMO_BYTES:3145728}
+
+  admin-inicial:
+    username: ${ADMIN_INICIAL_USERNAME:}
+    password: ${ADMIN_INICIAL_PASSWORD:}
+    nombre: ${ADMIN_INICIAL_NOMBRE:Administrador}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    root: INFO
+    com.fernandet.carta: ${LOG_LEVEL:INFO}

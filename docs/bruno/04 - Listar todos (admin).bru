@@ -1,0 +1,26 @@
+meta {
+  name: 04 - Listar todos (admin)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/admin/postres
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+docs {
+  Panel de administracion: incluye tambien los postres ocultos (activo = false).
+  Requiere haber ejecutado antes "01 - Login".
+}
+
+tests {
+  test("200 con token valido", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Fernandet · Postres</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Montserrat:ital,wght@0,400;0,500;0,600;1,400&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      /* Heredado de la carta principal: mismas variables, distinto reparto.
+         El naranja pasa de acento a dominante; el azul se reserva al texto. */
+      --bg: #FBF5EB;
+      --cream: #FFFFFF;
+      --blue: #2456A6;
+      --orange: #D98C2B;
+      --orange-soft: #E8C79A;
+      --orange-deep: #B0691A;
+      --text-desc: #4A6AB0;
+      --card-shadow: 0 2px 12px rgba(36,86,166,0.08);
+      --ink: #22201D;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: var(--bg);
+      color: var(--blue);
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Sustituye al patrón de escamas de la arrocería: grageas de azúcar. */
+    .sprinkles {
+      position: fixed;
+      inset: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+    }
+
+    .layer { position: relative; z-index: 1; }
+
+    /* ── STICKY TOP ── */
+    .sticky-top {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg);
+      transition: box-shadow 0.25s;
+    }
+    .sticky-top.scrolled { box-shadow: 0 3px 18px rgba(36,86,166,0.12); }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 20px 8px;
+    }
+    .brand {
+      font-family: 'Kaushan Script', cursive;
+      font-size: 24px;
+      color: var(--orange);
+      line-height: 1;
+    }
+
+    /* ── HERO ── */
+    .hero { text-align: center; padding: 18px 20px 0; }
+    .hero-logo {
+      width: 110px;
+      height: auto;
+      margin-bottom: 6px;
+      animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+    }
+    .hero-name {
+      font-family: 'Kaushan Script', cursive;
+      font-size: 40px;
+      color: var(--orange);
+      line-height: 1.1;
+      animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) 0.08s both;
+    }
+    .hero-sub {
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--text-desc);
+      margin-top: 8px;
+      animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) 0.16s both;
+    }
+
+    /* Sustituye a la onda marina: borde de glaseado. */
+    .drip { display: block; width: 100%; height: 44px; margin-top: 18px; }
+
+    /* ── LISTA ── */
+    .carta {
+      background: var(--cream);
+      padding: 8px 16px 28px;
+      min-height: 40vh;
+    }
+
+    .postre {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: var(--cream);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: var(--card-shadow);
+      margin-top: 14px;
+      /* `backwards` y no `both`: con `both` la animación deja fijado el `transform: none`
+         de su último fotograma y el hundido al pulsar no llegaría a verse nunca.
+         El resultado visual es idéntico, porque ese fotograma ya es el estado por defecto. */
+      animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+      animation-delay: calc(var(--i) * 60ms + 0.2s);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.14s ease;
+    }
+    .postre:active { transform: scale(0.978); }
+    .postre:focus-visible {
+      outline: 2px solid var(--orange);
+      outline-offset: 3px;
+    }
+
+    .postre-img {
+      width: 84px;
+      height: 84px;
+      border-radius: 14px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--orange-soft);
+    }
+    .postre-img.placeholder {
+      display: grid;
+      place-items: center;
+      color: var(--orange-deep);
+    }
+
+    .postre-body { flex: 1; min-width: 0; }
+
+    .postre-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .postre-nombre {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--blue);
+      flex: 1;
+      line-height: 1.25;
+    }
+    .postre-precio {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 600;
+      font-size: 17px;
+      color: var(--orange);
+      white-space: nowrap;
+    }
+    .postre-desc {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-desc);
+      margin-top: 5px;
+    }
+
+    .alergenos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 9px;
+    }
+    .alergeno {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 500;
+      font-size: 9.5px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--orange-deep);
+      background: rgba(232,199,154,0.32);
+      border: 1px solid var(--orange-soft);
+      border-radius: 11px;
+      padding: 3px 8px;
+    }
+
+    /* ── HOJA DE DETALLE ── */
+    /* El <body> está acotado a 480px y centrado; la hoja replica ese encaje (igual que
+       .sprinkles) para no abrirse a lo ancho de toda la ventana en un portátil. */
+    #hoja {
+      position: fixed;
+      inset: auto 0 0 0;
+      margin: 0 auto;
+      width: 100%;
+      max-width: 480px;
+      max-height: 85vh;
+      border: 0;
+      padding: 0;
+      background: var(--cream);
+      color: var(--blue);
+      border-radius: 26px 26px 0 0;
+      box-shadow: 0 -8px 40px rgba(36,86,166,0.18);
+      overflow: hidden;
+      transform: translateY(100%);
+      transition: transform 0.34s cubic-bezier(0.2, 0.8, 0.3, 1);
+    }
+    #hoja.abierta { transform: translateY(0); }
+    /* Durante el arrastre manda el dedo, no la transición. */
+    #hoja.arrastrando { transition: none; }
+
+    #hoja::backdrop {
+      background: rgba(34,32,29,0.5);
+      opacity: 0;
+      transition: opacity 0.34s ease;
+    }
+    #hoja.abierta::backdrop { opacity: 1; }
+
+    /* Zona de agarre: el asa es pequeña, pero se arrastra desde toda esta franja. */
+    .hoja-agarre {
+      padding: 10px 0 6px;
+      display: grid;
+      place-items: center;
+      cursor: grab;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+    .hoja-agarre:active { cursor: grabbing; }
+    .hoja-asa {
+      width: 42px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--orange-soft);
+    }
+
+    .hoja-scroll {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 20px 28px;
+      max-height: calc(85vh - 30px);
+    }
+
+    .hoja-img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 18px;
+      background: var(--orange-soft);
+      display: block;
+    }
+    .hoja-img.placeholder {
+      display: grid;
+      place-items: center;
+      color: var(--orange-deep);
+    }
+    .hoja-img.placeholder svg { width: 56px; height: 56px; }
+
+    .hoja-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .hoja-nombre {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 600;
+      font-size: 19px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      flex: 1;
+      line-height: 1.25;
+    }
+    .hoja-precio {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 600;
+      font-size: 21px;
+      color: var(--orange);
+      white-space: nowrap;
+    }
+    /* El motivo de existir de la hoja: 15px frente a los 12,5px de la tarjeta. */
+    .hoja-desc {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text-desc);
+      margin-top: 10px;
+    }
+    .hoja-alergenos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 16px;
+    }
+    .hoja-alergenos .alergeno { font-size: 10.5px; padding: 4px 10px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      #hoja, #hoja::backdrop { transition: none; }
+    }
+
+    /* ── ESTADOS ── */
+    .estado {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-desc);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .estado-titulo {
+      font-family: 'Oswald', sans-serif;
+      font-size: 14px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+    .reintentar {
+      font-family: 'Oswald', sans-serif;
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #fff;
+      background: var(--orange);
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 20px;
+      margin-top: 16px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.12s;
+    }
+    .reintentar:active { transform: scale(0.92); }
+
+    .skeleton {
+      display: flex;
+      gap: 14px;
+      padding: 14px;
+      border-radius: 22px;
+      margin-top: 14px;
+      box-shadow: var(--card-shadow);
+    }
+    .sk-img, .sk-line {
+      background: linear-gradient(90deg, #F0E6D6 25%, #F8F1E6 50%, #F0E6D6 75%);
+      background-size: 400% 100%;
+      animation: shimmer 1.4s ease-in-out infinite;
+      border-radius: 8px;
+    }
+    .sk-img { width: 84px; height: 84px; border-radius: 14px; flex-shrink: 0; }
+    .sk-body { flex: 1; padding-top: 4px; }
+    .sk-line { height: 12px; margin-bottom: 9px; }
+    .sk-line.w70 { width: 70%; }
+    .sk-line.w45 { width: 45%; }
+    .sk-line.w90 { width: 90%; }
+
+    /* ── FOOTER ── */
+    .footer {
+      text-align: center;
+      padding: 26px 20px 34px;
+      background: var(--cream);
+    }
+    .footer-logo { width: 54px; height: auto; opacity: 0.85; }
+    .footer-nota {
+      font-size: 10.5px;
+      color: var(--text-desc);
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes shimmer {
+      from { background-position: 100% 0; }
+      to { background-position: 0 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <svg class="sprinkles" aria-hidden="true">
+    <defs>
+      <pattern id="grageas" width="54" height="54" patternUnits="userSpaceOnUse" patternTransform="rotate(18)">
+        <rect x="6" y="10" width="9" height="3" rx="1.5" fill="#E8C79A"/>
+        <rect x="32" y="4" width="9" height="3" rx="1.5" fill="#D98C2B" transform="rotate(58 36 5)"/>
+        <rect x="18" y="34" width="9" height="3" rx="1.5" fill="#D98C2B" transform="rotate(-40 22 35)"/>
+        <rect x="42" y="40" width="9" height="3" rx="1.5" fill="#E8C79A" transform="rotate(22 46 41)"/>
+        <circle cx="46" cy="18" r="1.8" fill="#E8C79A"/>
+        <circle cx="8" cy="46" r="1.8" fill="#E8C79A"/>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#grageas)" opacity="0.28"/>
+  </svg>
+
+  <div class="layer">
+    <div class="sticky-top" id="stickyTop">
+      <div class="header">
+        <div class="brand">Fernandet</div>
+      </div>
+    </div>
+
+    <header class="hero">
+      <img class="hero-logo" src="logo/logofernandet.png" alt="Fernandet" width="110">
+      <h1 class="hero-name">Postres</h1>
+      <p class="hero-sub">Carta dulce</p>
+    </header>
+
+    <svg class="drip" viewBox="0 0 480 44" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#FFFFFF" d="M0,26 C24,26 24,44 48,44 C72,44 72,26 96,26 C120,26 120,40 144,40 C168,40 168,24 192,24 C216,24 216,42 240,42 C264,42 264,25 288,25 C312,25 312,41 336,41 C360,41 360,26 384,26 C408,26 408,43 432,43 C456,43 456,27 480,27 L480,44 L0,44 Z"/>
+      <rect x="0" y="42" width="480" height="4" fill="#FFFFFF"/>
+    </svg>
+
+    <main class="carta" id="carta" aria-live="polite">
+      <div class="skeleton"><div class="sk-img"></div><div class="sk-body"><div class="sk-line w70"></div><div class="sk-line w90"></div><div class="sk-line w45"></div></div></div>
+      <div class="skeleton"><div class="sk-img"></div><div class="sk-body"><div class="sk-line w70"></div><div class="sk-line w90"></div><div class="sk-line w45"></div></div></div>
+      <div class="skeleton"><div class="sk-img"></div><div class="sk-body"><div class="sk-line w70"></div><div class="sk-line w90"></div><div class="sk-line w45"></div></div></div>
+    </main>
+
+    <footer class="footer">
+      <img class="footer-logo" src="logo/logofernandet.png" alt="Fernandet" width="54">
+      <p class="footer-nota">Información de alérgenos disponible en carta. Consulte al personal ante cualquier intolerancia.</p>
+    </footer>
+  </div>
+
+  <!-- Hoja de detalle. Una sola, reutilizada para todos los postres: se rellena al abrir. -->
+  <dialog id="hoja" aria-label="Detalle del postre"></dialog>
+
+  <script>
+    // Dónde vive la API según desde dónde se sirva esta página:
+    //  - En local: el backend escucha en :8081 y la página se sirve desde otro puerto,
+    //    así que hay que apuntarlo entero o el navegador la bloquea por CORS.
+    //  - En piq3d.com: Nginx manda /api/ al backend del 8080, que NO es este. La única
+    //    ruta que llega al 8081 es /reels-manager/. Es un apaño temporal para poder ver
+    //    la carta desde el móvil; con un vhost propio (postres.piq3d.com) esto pasa a ''.
+    const API = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+      ? 'http://localhost:8081'
+      : '/reels-manager';
+
+    const carta = document.getElementById('carta');
+    const stickyTop = document.getElementById('stickyTop');
+
+    // La carta cargada. La hoja de detalle lee de aquí, sin volver a llamar a la API.
+    let postres = [];
+
+    addEventListener('scroll', () => {
+      stickyTop.classList.toggle('scrolled', scrollY > 4);
+    }, { passive: true });
+
+    const euros = n => Number(n).toFixed(2).replace('.', ',') + ' €';
+
+    const esc = s => {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    };
+
+    const ICONO_PLACEHOLDER = `
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 20h16v-6a8 8 0 0 0-16 0v6Z"/>
+        <path d="M12 6V3.5"/>
+        <circle cx="12" cy="2.5" r="1"/>
+        <path d="M2 20h20"/>
+      </svg>`;
+
+    const alergenosDe = p => (p.alergenos || '')
+      .split(',')
+      .map(a => a.trim())
+      .filter(Boolean);
+
+    /** Una imagen que no llega cae al mismo icono que los postres sin fotografía. */
+    function caerAlPlaceholder(img, clase) {
+      const hueco = document.createElement('div');
+      hueco.className = clase + ' placeholder';
+      hueco.setAttribute('role', 'img');
+      hueco.setAttribute('aria-label', 'Sin fotografía');
+      hueco.innerHTML = ICONO_PLACEHOLDER;
+      img.replaceWith(hueco);
+    }
+
+    function pintarPostre(p, i) {
+      const alergenos = alergenosDe(p);
+
+      const imagen = p.imagenUrl
+        ? `<img class="postre-img" src="${esc(API + p.imagenUrl)}" alt="${esc(p.nombre)}" loading="lazy">`
+        : `<div class="postre-img placeholder" role="img" aria-label="Sin fotografía">${ICONO_PLACEHOLDER}</div>`;
+
+      return `
+        <article class="postre" data-id="${p.id}" tabindex="0" aria-haspopup="dialog" style="--i:${i}">
+          ${imagen}
+          <div class="postre-body">
+            <div class="postre-head">
+              <h2 class="postre-nombre">${esc(p.nombre)}</h2>
+              <span class="postre-precio">${euros(p.precio)}</span>
+            </div>
+            ${p.descripcion ? `<p class="postre-desc">${esc(p.descripcion)}</p>` : ''}
+            ${alergenos.length ? `<div class="alergenos">${
+              alergenos.map(a => `<span class="alergeno">${esc(a)}</span>`).join('')
+            }</div>` : ''}
+          </div>
+        </article>`;
+    }
+
+    function pintarEstado(titulo, texto, reintento) {
+      carta.innerHTML = `
+        <div class="estado">
+          <div class="estado-titulo">${esc(titulo)}</div>
+          <p>${esc(texto)}</p>
+          ${reintento ? '<button class="reintentar" id="btnReintentar">Reintentar</button>' : ''}
+        </div>`;
+      if (reintento) {
+        document.getElementById('btnReintentar').addEventListener('click', cargar);
+      }
+    }
+
+    async function cargar() {
+      try {
+        const res = await fetch(API + '/api/postres', { headers: { 'Accept': 'application/json' } });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+
+        postres = await res.json();
+        if (!postres.length) {
+          pintarEstado('Sin postres', 'La carta dulce está en preparación. Vuelva a consultarla en un rato.', false);
+          return;
+        }
+        carta.innerHTML = postres.map(pintarPostre).join('');
+
+        // Una imagen que no llega (fichero borrado, ruta que el proxy no sirve) dejaría
+        // el hueco roto.
+        carta.querySelectorAll('img.postre-img').forEach(img => {
+          img.addEventListener('error', () => caerAlPlaceholder(img, 'postre-img'));
+        });
+      } catch (e) {
+        pintarEstado('No se pudo cargar', 'Compruebe su conexión e inténtelo de nuevo.', true);
+      }
+    }
+
+    // ── HOJA DE DETALLE ──
+    // Los datos ya están en memoria: la hoja lee del array `postres` y no llama a la API.
+
+    const hoja = document.getElementById('hoja');
+    let abierta = false;
+
+    function contenidoHoja(p) {
+      const alergenos = alergenosDe(p);
+
+      const imagen = p.imagenUrl
+        ? `<img class="hoja-img" src="${esc(API + p.imagenUrl)}" alt="${esc(p.nombre)}">`
+        : `<div class="hoja-img placeholder" role="img" aria-label="Sin fotografía">${ICONO_PLACEHOLDER}</div>`;
+
+      return `
+        <div class="hoja-agarre" id="hojaAgarre"><div class="hoja-asa"></div></div>
+        <div class="hoja-scroll">
+          ${imagen}
+          <div class="hoja-head">
+            <h2 class="hoja-nombre">${esc(p.nombre)}</h2>
+            <span class="hoja-precio">${euros(p.precio)}</span>
+          </div>
+          ${p.descripcion ? `<p class="hoja-desc">${esc(p.descripcion)}</p>` : ''}
+          ${alergenos.length ? `<div class="hoja-alergenos">${
+            alergenos.map(a => `<span class="alergeno">${esc(a)}</span>`).join('')
+          }</div>` : ''}
+        </div>`;
+    }
+
+    function abrir(id) {
+      if (abierta) return;
+      const p = postres.find(x => x.id === id);
+      // Sin <dialog> la tarjeta no responde, pero la carta se sigue leyendo entera.
+      if (!p || typeof hoja.showModal !== 'function') return;
+
+      hoja.innerHTML = contenidoHoja(p);
+      const img = hoja.querySelector('img.hoja-img');
+      if (img) img.addEventListener('error', () => caerAlPlaceholder(img, 'hoja-img'));
+
+      hoja.showModal();
+      abierta = true;
+      document.body.style.overflow = 'hidden';
+
+      // Una entrada de historial para que el botón Atrás del móvil cierre la hoja
+      // en lugar de sacar al cliente de la carta.
+      history.pushState({ hoja: id }, '');
+
+      // En el frame siguiente: aplicada de inmediato, el navegador no vería cambio de
+      // estado y la hoja aparecería de golpe en vez de subir.
+      requestAnimationFrame(() => hoja.classList.add('abierta'));
+
+      activarArrastre();
+    }
+
+    /**
+     * Cierre pedido desde la interfaz (fondo, Esc, arrastre). Siempre a través del
+     * historial: así todos los caminos acaban en popstate → cerrarVisual, y la entrada
+     * que metimos al abrir nunca se queda colgando.
+     */
+    function cerrar() {
+      if (abierta) history.back();
+    }
+
+    function cerrarVisual() {
+      if (!abierta) return;
+      abierta = false;
+
+      // Quitar `abierta` deja el transform de reposo (translateY(100%)); limpiar el
+      // inline hace que la hoja baje desde donde esté, arrastrada o no.
+      hoja.classList.remove('abierta', 'arrastrando');
+      hoja.style.transform = '';
+      document.body.style.overflow = '';
+
+      let hecho = false;
+      const fin = () => {
+        if (hecho) return;
+        hecho = true;
+        hoja.close();
+        hoja.innerHTML = '';
+      };
+      // El temporizador es la red de seguridad: si transitionend no llegara (animación
+      // desactivada, hoja ya abajo), el diálogo se quedaría abierto y bloquearía la carta.
+      hoja.addEventListener('transitionend', fin, { once: true });
+      setTimeout(fin, 420);
+    }
+
+    function activarArrastre() {
+      const agarre = hoja.querySelector('#hojaAgarre');
+      let y0 = 0, t0 = 0, dy = 0, activo = false;
+
+      agarre.addEventListener('pointerdown', ev => {
+        activo = true;
+        y0 = ev.clientY;
+        t0 = performance.now();
+        dy = 0;
+        hoja.classList.add('arrastrando');
+        agarre.setPointerCapture(ev.pointerId);
+      });
+
+      agarre.addEventListener('pointermove', ev => {
+        if (!activo) return;
+        dy = Math.max(0, ev.clientY - y0);   // sólo hacia abajo
+        hoja.style.transform = `translateY(${dy}px)`;
+      });
+
+      const soltar = () => {
+        if (!activo) return;
+        activo = false;
+        hoja.classList.remove('arrastrando');
+
+        const velocidad = dy / Math.max(1, performance.now() - t0);   // px/ms
+        if (dy > hoja.offsetHeight / 3 || velocidad > 0.5) {
+          cerrar();                    // cerrarVisual la baja desde donde esté
+        } else {
+          hoja.style.transform = '';   // vuelve a su sitio
+        }
+      };
+      agarre.addEventListener('pointerup', soltar);
+      agarre.addEventListener('pointercancel', soltar);
+    }
+
+    carta.addEventListener('click', ev => {
+      const tarjeta = ev.target.closest('.postre');
+      if (tarjeta) abrir(Number(tarjeta.dataset.id));
+    });
+
+    carta.addEventListener('keydown', ev => {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      const tarjeta = ev.target.closest('.postre');
+      if (!tarjeta) return;
+      ev.preventDefault();   // el espacio no debe hacer scroll
+      abrir(Number(tarjeta.dataset.id));
+    });
+
+    // Un clic en el fondo oscurecido llega al propio <dialog>.
+    hoja.addEventListener('click', ev => { if (ev.target === hoja) cerrar(); });
+
+    // Esc: lo gobierna el historial, no el diálogo, o la entrada se quedaría colgando.
+    hoja.addEventListener('cancel', ev => { ev.preventDefault(); cerrar(); });
+
+    addEventListener('popstate', cerrarVisual);
+
+    cargar();
+  </script>
+</body>
+</html>

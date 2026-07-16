@@ -1,0 +1,32 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:carta;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+
+  jpa:
+    hibernate:
+      # En produccion el esquema lo crea Flyway contra Postgres. Aqui lo deriva Hibernate:
+      # los scripts Flyway son SQL de Postgres y no se ejecutan contra H2.
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+
+  flyway:
+    enabled: false
+
+carta:
+  jwt:
+    secreto: secreto-solo-para-tests-con-longitud-suficiente-256-bits
+    expiracion-segundos: 86400
+  cors:
+    origenes-permitidos: http://localhost:4200
+  imagenes:
+    directorio: ./target/test-imagenes
+    url-publica: /api/imagenes
+    tamano-maximo-bytes: 3145728
+  admin-inicial:
+    username: ""
+    password: ""

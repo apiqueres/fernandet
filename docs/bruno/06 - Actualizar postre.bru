@@ -1,0 +1,40 @@
+meta {
+  name: 06 - Actualizar postre
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/api/admin/postres/{{postreId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "nombre": "Tarta de queso de la casa",
+    "descripcion": "Al horno, receta propia",
+    "precio": 6.90,
+    "alergenos": "gluten, lacteos, huevo",
+    "activo": true
+  }
+}
+
+docs {
+  `activo` es opcional: enviarlo como false oculta el postre de la carta publica
+  sin borrarlo, igual que el DELETE.
+}
+
+tests {
+  test("200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

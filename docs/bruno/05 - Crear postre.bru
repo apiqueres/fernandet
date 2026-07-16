@@ -1,0 +1,47 @@
+meta {
+  name: 05 - Crear postre
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/admin/postres
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "nombre": "Tarta de queso",
+    "descripcion": "Al horno, con base de galleta y coulis de frutos rojos",
+    "precio": 6.50,
+    "alergenos": "gluten, lacteos, huevo"
+  }
+}
+
+script:post-response {
+  // Deja el id disponible para las peticiones siguientes.
+  if (res.status === 201) {
+    bru.setEnvVar("postreId", res.body.id);
+  }
+}
+
+docs {
+  `imagenUrl` no se acepta en este cuerpo: la imagen se asigna con la peticion 08.
+  Si se omite `orden`, el postre se coloca al final de la carta.
+}
+
+tests {
+  test("201 y devuelve el id", function() {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().id).to.be.a("number");
+  });
+}

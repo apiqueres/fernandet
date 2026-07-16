@@ -1,0 +1,30 @@
+meta {
+  name: 10 - Eliminar (borrado definitivo)
+  type: http
+  seq: 10
+}
+
+delete {
+  url: {{baseUrl}}/api/admin/postres/{{postreId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+docs {
+  Borrado definitivo: elimina el registro de la base de datos y su fotografia del disco.
+  No tiene vuelta atras: el postre desaparece tanto de la carta publica como de
+  /api/admin/postres.
+
+  Para retirar un postre de la carta conservandolo, no use esta peticion: use la 06
+  con "activo": false, y vuelva a ponerlo con "activo": true cuando toque.
+}
+
+tests {
+  test("204 sin cuerpo", function() {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

@@ -1,0 +1,41 @@
+meta {
+  name: 09 - Reordenar
+  type: http
+  seq: 9
+}
+
+put {
+  url: {{baseUrl}}/api/admin/postres/reordenar
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "ids": [3, 1, 2]
+  }
+}
+
+docs {
+  La posicion de cada id en la lista pasa a ser su campo `orden` (el primero queda con orden 0).
+
+  Debe enviarse la lista COMPLETA de ids existentes, incluidos los postres inactivos.
+  Una lista parcial o con duplicados devuelve 400: asi la carta nunca queda con
+  ordenes repetidos o con huecos.
+
+  Sustituya los ids del ejemplo por los reales de "04 - Listar todos (admin)".
+}
+
+tests {
+  test("200 y devuelve la carta reordenada", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

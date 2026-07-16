@@ -1,0 +1,39 @@
+meta {
+  name: 07 - Validacion precio negativo
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/admin/postres
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "nombre": "Postre invalido",
+    "precio": -1
+  }
+}
+
+docs {
+  Ejemplo del formato de error de Bean Validation:
+  { "codigo": 400, "mensaje": "Error de validacion", "timestamp": "...",
+    "errores": { "precio": "El precio no puede ser negativo" } }
+}
+
+tests {
+  test("400 con el detalle del campo", function() {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody().errores).to.have.property("precio");
+  });
+}

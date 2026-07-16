@@ -1,0 +1,23 @@
+meta {
+  name: 03 - Carta publica
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/postres
+  body: none
+  auth: none
+}
+
+docs {
+  Endpoint publico: sin token. Devuelve solo los postres con activo = true,
+  ordenados por el campo `orden`. Es lo que consume la carta del bar.
+}
+
+tests {
+  test("200 y solo postres activos", function() {
+    expect(res.getStatus()).to.equal(200);
+    res.getBody().forEach(p => expect(p.activo).to.be.true);
+  });
+}

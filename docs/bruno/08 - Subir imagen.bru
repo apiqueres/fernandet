@@ -1,0 +1,36 @@
+meta {
+  name: 08 - Subir imagen
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/admin/postres/{{postreId}}/imagen
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:multipartForm {
+  @file(fichero): /ruta/a/su/imagen.jpg
+}
+
+docs {
+  Seleccione un fichero real desde la interfaz de Bruno (campo `fichero`).
+
+  Acepta jpg, png y webp, con un maximo de 3 MB por defecto. El tipo se verifica
+  por los magic bytes del fichero, no solo por el Content-Type declarado.
+
+  Devuelve el postre con `imagenUrl` ya actualizado. La imagen anterior, si la habia,
+  se borra del disco.
+}
+
+tests {
+  test("200 y devuelve imagenUrl", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().imagenUrl).to.be.a("string");
+  });
+}
